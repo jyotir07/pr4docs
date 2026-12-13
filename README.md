@@ -150,7 +150,7 @@ Two seams make the whole thing testable. `docs/superdoc.py` is the single bounda
 ## Development
 
 ```bash
-uv run pytest                 # 45 tests, no API key, no subprocess, ~seconds
+uv run pytest                 # 46 tests, no API key, no subprocess, ~seconds
 uv run pytest -m contract     # 9 tests against the real SuperDoc SDK; slow
 uv run pytest -m live         # 2 tests against the real LLM; costs money
 uv run ruff check . && uv run ruff format --check .
