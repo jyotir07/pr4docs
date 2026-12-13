@@ -150,7 +150,7 @@ Two seams make the whole thing testable. `docs/superdoc.py` is the single bounda
 ## Development
 
 ```bash
-uv run pytest                 # 49 tests, no API key, no subprocess, ~seconds
+uv run pytest                 # 51 tests, no API key, no subprocess, ~seconds
 uv run pytest -m contract     # 9 tests against the real SuperDoc SDK; slow
 uv run pytest -m live         # 2 tests against the real LLM; costs money
 uv run ruff check . && uv run ruff format --check .
@@ -169,7 +169,7 @@ Read from `.env` (see `.env.example`).
 | `OPENAI_API_KEY` | — | Read from the environment by the provider SDK. |
 | `PR4DOCS_STORAGE` | `./storage` | Parent of `uploads/`, `working/`, `output/`. |
 | `PR4DOCS_CHECKPOINT_DB` | `./pr4docs.sqlite` | LangGraph checkpoints. |
-| `PR4DOCS_MAX_ATTEMPTS` | `3` | Automated retries before a job fails. |
+| `PR4DOCS_MAX_ATTEMPTS` | `3` | Automated retries before a job fails. At least 1; startup fails otherwise. |
 
 On the model: `gpt-4o-mini` cannot hold a quantitative rewrite target. On "40% shorter" it stalls around 27% and burns the whole retry budget; `gpt-4o` converges in two attempts. Only the **composer** needs the stronger model — the planner and validator both do fine on `mini`, and `Deps` takes the three roles separately if you want to split them.
 
