@@ -2,6 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,7 +12,9 @@ class Settings(BaseSettings):
     model: str = "openai:gpt-4o"
     storage: Path = Path("./storage")
     checkpoint_db: Path = Path("./pr4docs.sqlite")
-    max_attempts: int = 3
+    # the cap is checked after plan has counted the attempt, so 0 or less silently
+    # behaves exactly like 1; refuse it rather than accept a value that means something else
+    max_attempts: int = Field(default=3, ge=1)
 
     @property
     def uploads(self) -> Path:
