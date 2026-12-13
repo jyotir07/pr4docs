@@ -72,6 +72,14 @@ def make_plan(deps: Deps) -> Node:
         # hallucinated block back through it is exactly what the retry loop is for.
         # revise_feedback is deliberately NOT cleared here: compose runs after this node
         # and needs to know why the last attempt was rejected. validate clears it on success.
+        if not edits:
+            # an empty plan goes straight to fail, which reports revise_feedback as the
+            # reason — left alone, that is whatever rejected the previous attempt
+            return {
+                "plan": [],
+                "attempts": state.get("attempts", 0) + 1,
+                "revise_feedback": "the planner proposed no edits",
+            }
         return {
             "plan": [asdict(e) for e in edits],
             "attempts": state.get("attempts", 0) + 1,
