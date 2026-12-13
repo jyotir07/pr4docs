@@ -358,6 +358,14 @@ def test_non_docx_upload_is_rejected(client, tmp_path):
     assert response.status_code == 415
 
 
+def test_oversized_upload_is_rejected(client, tmp_path, monkeypatch):
+    monkeypatch.setattr("pr4docs.api.MAX_UPLOAD_BYTES", 16)
+    big = tmp_path / "big.docx"
+    big.write_bytes(b"x" * 17)
+
+    assert upload(client, big).status_code == 413
+
+
 def test_empty_upload_is_rejected(client, tmp_path):
     empty = tmp_path / "empty.docx"
     empty.write_bytes(b"")

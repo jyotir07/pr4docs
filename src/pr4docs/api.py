@@ -148,7 +148,9 @@ def create_app(
         if not (file.filename or "").lower().endswith(".docx"):
             raise HTTPException(415, "only .docx is supported")
 
-        payload = file.file.read()
+        # one byte past the cap is enough to know it's too big, without pulling an
+        # arbitrarily large upload into memory first
+        payload = file.file.read(MAX_UPLOAD_BYTES + 1)
         if not payload:
             raise HTTPException(400, "the uploaded file is empty")
         if len(payload) > MAX_UPLOAD_BYTES:
