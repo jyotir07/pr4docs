@@ -154,3 +154,18 @@ def test_validator_is_given_measured_lengths_not_asked_to_eyeball_them():
     assert "MEASURED: 20% shorter" in prompt
     # the section-wide figure is what a request like "40% shorter" actually refers to
     assert "300 -> 200 characters (33% shorter)" in prompt
+
+
+def test_validator_is_told_growth_as_longer_not_negative_shorter():
+    model = StubModel(_ValidationOut(passed=True, reason="ok"))
+    changes = [
+        Change("c1", "replacement", "x" * 100, "y" * 120, "b1", "CLI"),
+        Change("c2", "replacement", "x" * 100, "y" * 100, "b2", "CLI"),
+    ]
+
+    LLMValidator(model)(request="expand it", changes=changes)
+
+    prompt = model.prompts[0][-1][1]
+    assert "MEASURED: 20% longer" in prompt
+    assert "MEASURED: same length" in prompt
+    assert "200 -> 220 characters (10% longer)" in prompt
