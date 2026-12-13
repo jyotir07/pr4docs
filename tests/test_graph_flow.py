@@ -188,6 +188,20 @@ def test_rejection_replans_with_the_reviewers_feedback(store, tmp_path):
     assert "+ A second attempt." in again["diff"]
 
 
+def test_an_empty_plan_fails_saying_so_not_with_the_last_rejection(store, tmp_path):
+    planner = ScriptedPlanner([[edit("s1", "b4")], []])
+    deps = make_deps(store, planner, ScriptedValidator([passing()]), tmp_path=tmp_path)
+    graph, config, _ = run(deps)
+
+    result = graph.invoke(
+        Command(resume={"approved": False, "feedback": "keep the second sentence"}), config
+    )
+
+    assert result["status"] == "failed"
+    assert "the planner proposed no edits" in result["errors"][-1]
+    assert "keep the second sentence" not in result["errors"][-1]
+
+
 def test_rejection_does_not_consume_the_retry_budget(store, tmp_path):
     """Three rejections in a row must not trip the cap that guards automated retries."""
     deps = make_deps(
