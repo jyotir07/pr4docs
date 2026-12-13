@@ -95,6 +95,14 @@ def _render_outline(blocks: list[Block]) -> str:
     return "\n".join(lines)
 
 
+def _length_change(before: int, after: int) -> str:
+    """A negative "-20% shorter" is the kind of figure a model misreads."""
+    if after == before:
+        return "same length"
+    pct = abs(1 - after / before) * 100
+    return f"{pct:.0f}% {'shorter' if after < before else 'longer'}"
+
+
 def _render_changes(changes: list[Change]) -> str:
     """Lengths are measured here rather than left to the model.
 
@@ -104,9 +112,7 @@ def _render_changes(changes: list[Change]) -> str:
     """
     parts = []
     for i, c in enumerate(changes, 1):
-        measured = (
-            f"{(1 - len(c.after) / len(c.before)) * 100:.0f}% shorter" if c.before else "new text"
-        )
+        measured = _length_change(len(c.before), len(c.after)) if c.before else "new text"
         parts.append(
             f"--- change {i} ---\n"
             f"BEFORE ({len(c.before)} chars): {c.before}\n"
@@ -117,10 +123,9 @@ def _render_changes(changes: list[Change]) -> str:
     before_total = sum(len(c.before) for c in changes)
     after_total = sum(len(c.after) for c in changes)
     if before_total:
-        overall = (1 - after_total / before_total) * 100
         parts.append(
             f"OVERALL across all edited text: {before_total} -> {after_total} characters "
-            f"({overall:.0f}% shorter)"
+            f"({_length_change(before_total, after_total)})"
         )
     return "\n\n".join(parts)
 
