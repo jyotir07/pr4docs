@@ -30,6 +30,7 @@ from pr4docs.graph import Compiled, build_graph
 from pr4docs.state import PR4DocsState, initial_state
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+ZIP_MAGIC = b"PK\x03\x04"
 
 
 class Decision(BaseModel):
@@ -155,6 +156,10 @@ def create_app(
             raise HTTPException(400, "the uploaded file is empty")
         if len(payload) > MAX_UPLOAD_BYTES:
             raise HTTPException(413, f"file exceeds {MAX_UPLOAD_BYTES} bytes")
+        # a .docx is a zip; anything else reaches the editor and fails as a 503, which
+        # tells the client to retry a request that can never succeed
+        if not payload.startswith(ZIP_MAGIC):
+            raise HTTPException(415, "the file is not a valid .docx")
 
         thread_id = uuid.uuid4().hex[:12]
         source = resolved_settings.uploads / f"{thread_id}.docx"

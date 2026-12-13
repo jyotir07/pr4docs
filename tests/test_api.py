@@ -358,6 +358,15 @@ def test_non_docx_upload_is_rejected(client, tmp_path):
     assert response.status_code == 415
 
 
+def test_a_renamed_non_docx_is_rejected_before_the_editor(client, tmp_path):
+    fake = tmp_path / "notes.docx"
+    fake.write_text("not a document")
+
+    response = upload(client, fake)
+
+    assert response.status_code == 415
+
+
 def test_oversized_upload_is_rejected(client, tmp_path, monkeypatch):
     monkeypatch.setattr("pr4docs.api.MAX_UPLOAD_BYTES", 16)
     big = tmp_path / "big.docx"
